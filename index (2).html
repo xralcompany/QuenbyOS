@@ -1,0 +1,1067 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0a0a1a">
+<title>Mova OS</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:#000;color:#fff}
+#phone{width:100%;max-width:420px;height:100dvh;max-height:840px;margin:0 auto;background:linear-gradient(180deg,#0a0a1a,#14142e,#1e1e4a);position:relative;overflow:hidden;display:flex;flex-direction:column}
+#status{flex:0 0 30px;display:flex;justify-content:space-between;align-items:center;padding:0 14px;font-size:13px;font-weight:700}
+#status .right{display:flex;align-items:center;gap:7px}
+.bar{width:3px;background:#fff;border-radius:2px;display:inline-block;margin-left:1px}
+.bar.off{opacity:.25}
+.batt{display:inline-flex;align-items:center}
+.batt i{display:block;width:22px;height:11px;border:1.5px solid #fff;border-radius:3px;position:relative}
+.batt i b{position:absolute;left:1.5px;top:1.5px;bottom:1.5px;background:#fff;border-radius:1px}
+.batt u{width:2px;height:4px;background:#fff;margin:0 3px 0 1px}
+#main{flex:1;min-height:0;position:relative;overflow:hidden}
+.pane{position:absolute;inset:0;overflow-y:auto;padding:8px 12px;display:none}
+#clockBig{text-align:center;margin-top:4px}
+#clockBig h1{font-size:72px;font-weight:900;letter-spacing:-2px;line-height:1}
+#clockBig p{font-size:14px;font-weight:600;opacity:.9}
+#nowp{text-align:center;font-size:12px;opacity:.85;margin-top:6px;min-height:15px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px}
+.app{background:rgba(255,255,255,.14);border-radius:20px;padding:10px 4px;text-align:center;border:3px solid transparent}
+.app.sel{border-color:#FFD700;background:#fff;color:#000}
+.app svg{width:38px;height:38px;display:block;margin:0 auto}
+.app span{font-size:11px;font-weight:700;display:block;margin-top:5px}
+.ico svg{width:44px;height:44px;display:block}
+#dock{flex:0 0 auto;background:rgba(255,255,255,.16);display:none;justify-content:space-around;padding:8px 6px}
+.dockApp{width:62px;height:58px;border-radius:18px;background:#fff;color:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:10px;font-weight:700;border:3px solid transparent}
+.dockApp.sel{border-color:#FFD700}
+.dockApp svg{width:26px;height:26px}
+.listApp{background:rgba(255,255,255,.12);padding:11px;border-radius:12px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center}
+.listApp.sel{background:#fff;color:#000}
+.listApp .l{display:flex;align-items:center;gap:10px;font-weight:700;font-size:13px}
+.listApp svg{width:28px;height:28px}
+#barTop{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+#barTop h2{font-size:20px;flex:1}
+#viewBody p{font-size:14px;line-height:1.5;opacity:.92;margin:4px 0}
+.dim{opacity:.7}
+small{opacity:.75;font-size:11px}
+button{background:#fff;color:#000;border:none;padding:9px 14px;border-radius:10px;font-weight:800;margin:4px 4px 4px 0;font-size:13px}
+input,textarea,select{width:100%;padding:10px;border-radius:10px;border:none;margin:5px 0;font-size:14px;background:#fff;color:#000}
+.row{background:rgba(255,255,255,.12);padding:10px;border-radius:12px;margin-bottom:7px;font-size:13px}
+.row img{width:100%;max-height:120px;object-fit:cover;border-radius:8px;margin:4px 0}
+.row audio{width:100%}
+.me{background:#00C853;color:#000}
+.tabs{display:flex;gap:6px;margin:4px 0}
+.tabs button{flex:1;margin:0}
+.tabs button.on{background:#FFD700}
+.foc{outline:3px solid #FFD700;outline-offset:1px}
+#keypad{flex:0 0 auto;background:#111;padding:6px;display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+#keypad button{background:#222;color:#fff;border:1px solid #444;border-radius:10px;padding:11px 0;font-size:13px;font-weight:800;margin:0}
+#keypad button.ok{background:#FFD700;color:#000}
+#keypad button.bk{background:#c62828}
+#msg{position:absolute;top:36px;left:12px;right:12px;background:#fff;color:#000;padding:10px;border-radius:12px;text-align:center;font-size:13px;font-weight:700;display:none;z-index:80}
+#dlg,#lock,#callov{position:absolute;inset:0;background:rgba(0,0,0,.85);display:none;align-items:center;justify-content:center;z-index:40;padding:20px}
+#dlg .box,#lock .box,#callov .box{background:#1e1e4a;border-radius:16px;padding:16px;width:100%;max-height:90%;overflow:auto}
+#lock{background:#0a0a1a;z-index:60}
+#callov{z-index:70}
+#lock h1{font-size:60px;text-align:center}
+iframe{width:100%;height:420px;border:0;background:#fff;border-radius:10px}
+video,canvas{width:100%;border-radius:10px;background:#000}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:8px 0}
+.cal b{text-align:center;font-size:11px;opacity:.7}
+.cd{position:relative;text-align:center;padding:9px 0;border-radius:10px;background:rgba(255,255,255,.12);font-size:13px;font-weight:700}
+.cd.cs{background:#FFD700;color:#000}
+.cd.ct{border:2px solid #00C853}
+.cd i{position:absolute;bottom:3px;left:50%;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:#FF3B30}
+</style>
+</head>
+<body>
+<div id="phone">
+  <div id="status"><span id="stime">--:--</span><span class="right" id="sright"></span></div>
+  <div id="main">
+    <div class="pane" id="screen">
+      <div id="clockBig"><h1 id="bigTime">--:--</h1><p id="bigDate"></p></div>
+      <div id="nowp"></div>
+      <div class="grid" id="desktopGrid"></div>
+    </div>
+    <div class="pane" id="appScreen"><h3>All Apps - LEFT to go back</h3><div id="azList" style="margin-top:10px"></div></div>
+    <div class="pane" id="quick"><h3>Quick Settings - press * to close</h3><div id="quickList" style="margin-top:10px"></div></div>
+    <div class="pane" id="appView"><div id="barTop"><button onclick="back()">Back</button><h2 id="viewTitle">App</h2></div><div id="viewBody"></div></div>
+    <div id="msg"></div>
+    <div id="dlg"></div>
+    <div id="callov"></div>
+    <div id="lock"><div class="box"><h1 id="lockTime">--:--</h1><p style="text-align:center" class="dim">Enter PIN</p><input id="lockPin" type="password" inputmode="numeric" placeholder="PIN" data-enter="unlock"><button onclick="unlock()">Unlock</button></div></div>
+  </div>
+  <div id="dock">
+    <div class="dockApp" data-name="Phone"></div>
+    <div class="dockApp" data-name="Mova"></div>
+    <div class="dockApp" data-name="Tunedrop"></div>
+    <div class="dockApp" data-name="Mova Store"></div>
+  </div>
+  <div id="keypad">
+    <button onclick="press('left')">&#9664;</button>
+    <button onclick="press('up')">&#9650;</button>
+    <button onclick="press('down')">&#9660;</button>
+    <button onclick="press('right')">&#9654;</button>
+    <button class="ok" onclick="press('ok')">OK</button>
+    <button onclick="press('star')">*</button>
+    <button class="bk" onclick="press('back')">BACK</button>
+  </div>
+</div>
+<audio id="aud" preload="none"></audio>
+<input type="file" id="pick" style="display:none">
+
+<script>
+/* MOVA OS - kernel at http://127.0.0.1:8765 (kernel.py + server.py) */
+const MV={URL:"https://kuiqicvmvvixmsbgcfqh.supabase.co",KEY:"sb_publishable_CKrGGcwANEgwHTEzYzXAcw_nX0ugBzN"};
+const PS={URL:"https://cmurdsssprfxqjpavukc.supabase.co",KEY:"sb_publishable_udWUmHbrshP6iwY1Qxv9tg_rr2dQRxV"};
+const TDC={JAMENDO:"4cbcdf9e",BOT:"9251529784:AAGcz8MruFJ5UJCo7zb_7lc44RyJuSCmJbM",CHANNEL:"-1005833457483"};
+const KERNEL="http://127.0.0.1:8765";
+
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const LS={get:(k,d)=>{try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set:(k,v)=>localStorage.setItem(k,JSON.stringify(v))};
+const p2=n=>String(n).padStart(2,"0");
+function showMsg(t){const m=$("#msg");m.style.display="block";m.textContent=t;clearTimeout(showMsg.t);showMsg.t=setTimeout(()=>m.style.display="none",2000)}
+async function kcall(cmd,body){try{const r=await fetch(KERNEL+"/"+cmd,{method:body?"POST":"GET",body:body?JSON.stringify(body):undefined});return await r.json()}catch(e){return null}}
+const numEq=(a,b)=>{const x=String(a).replace(/\D/g,""),y=String(b).replace(/\D/g,"");return !!x&&!!y&&x.slice(-9)===y.slice(-9)};
+const nameFor=n=>{const c=LS.get("os_contacts",[]).find(c=>numEq(c.p,n));return c?c.n:n};
+
+/* ---------- local database ---------- */
+const idb=new Promise((res,rej)=>{const q=indexedDB.open("movaos",1);q.onupgradeneeded=()=>{["audio","photos","apps"].forEach(s=>q.result.createObjectStore(s,{keyPath:"id"}))};q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)});
+async function dbAll(s){const d=await idb;return new Promise(r=>{const q=d.transaction(s).objectStore(s).getAll();q.onsuccess=()=>r(q.result);q.onerror=()=>r([])})}
+async function dbPut(s,v){const d=await idb;return new Promise(r=>{const t=d.transaction(s,"readwrite");t.objectStore(s).put(v);t.oncomplete=()=>r(true);t.onerror=()=>r(false)})}
+async function dbDel(s,id){const d=await idb;return new Promise(r=>{const t=d.transaction(s,"readwrite");t.objectStore(s).delete(id);t.oncomplete=()=>r(true)})}
+
+/* ---------- icons (drawn in code) ---------- */
+const ICONS={
+Phone:'<svg viewBox="0 0 48 48"><path d="M10 6 L18 6 L21 18 L15 21 C18 28 23 33 30 36 L33 30 L44 33 L44 41 C44 44 42 46 39 46 C20 44 6 30 4 11 C4 8 6 6 10 6Z" fill="#1DB954"/></svg>',
+Contacts:'<svg viewBox="0 0 48 48"><circle cx="24" cy="16" r="9" fill="#4A90E2"/><path d="M6 44 C6 32 14 27 24 27 C34 27 42 32 42 44 Z" fill="#4A90E2"/></svg>',
+Messages:'<svg viewBox="0 0 48 48"><rect x="4" y="10" width="40" height="28" rx="6" fill="#fff"/><path d="M6 14 L24 28 L42 14" fill="none" stroke="#007AFF" stroke-width="3"/></svg>',
+Mova:'<svg viewBox="0 0 48 48"><path d="M24 4 C12 4 4 12 4 22 C4 32 12 40 24 40 C27 40 30 39 33 38 L42 42 L39 33 C41 30 44 26 44 22 C44 12 36 4 24 4Z" fill="#00C853"/><circle cx="16" cy="22" r="3.5" fill="#fff"/><circle cx="24" cy="22" r="3.5" fill="#fff"/><circle cx="32" cy="22" r="3.5" fill="#fff"/></svg>',
+Tunedrop:'<svg viewBox="0 0 48 48"><rect x="2" y="2" width="44" height="44" rx="10" fill="#FF2D55"/><path d="M8 34 L14 14 L24 34 L34 14 L40 34" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+Camera:'<svg viewBox="0 0 48 48"><rect x="4" y="12" width="40" height="28" rx="6" fill="#333"/><circle cx="24" cy="26" r="9" fill="#fff"/><circle cx="24" cy="26" r="5" fill="#333"/><rect x="16" y="6" width="16" height="6" rx="3" fill="#333"/></svg>',
+FileManager:'<svg viewBox="0 0 48 48"><path d="M4 10 L18 10 L22 16 L44 16 L44 38 L4 38 Z" fill="#FFC107"/></svg>',
+Calculator:'<svg viewBox="0 0 48 48"><rect x="8" y="4" width="32" height="40" rx="6" fill="#222"/><rect x="12" y="8" width="24" height="8" rx="2" fill="#fff"/><circle cx="16" cy="24" r="2.5" fill="#FF9500"/><circle cx="24" cy="24" r="2.5" fill="#fff"/><circle cx="32" cy="24" r="2.5" fill="#fff"/><circle cx="16" cy="32" r="2.5" fill="#fff"/><circle cx="24" cy="32" r="2.5" fill="#fff"/><circle cx="32" cy="32" r="2.5" fill="#FF9500"/></svg>',
+Calendar:'<svg viewBox="0 0 48 48"><rect x="6" y="8" width="36" height="34" rx="4" fill="#fff"/><rect x="6" y="8" width="36" height="10" rx="4" fill="#FF3B30"/><text x="24" y="35" text-anchor="middle" font-size="16" font-weight="900" fill="#000">DAY</text></svg>',
+Browser:'<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="20" fill="#4285F4"/><circle cx="24" cy="24" r="8" fill="#fff"/></svg>',
+Notes:'<svg viewBox="0 0 48 48"><rect x="10" y="4" width="28" height="40" rx="4" fill="#fff"/><line x1="16" y1="16" x2="32" y2="16" stroke="#FFCC00" stroke-width="3"/><line x1="16" y1="24" x2="32" y2="24" stroke="#ccc" stroke-width="3"/></svg>',
+Settings:'<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="8" fill="#8E8E93"/><path d="M24 4 L27 10 L21 10 Z M24 44 L27 38 L21 38 Z M4 24 L10 21 L10 27 Z M44 24 L38 21 L38 27 Z" fill="#8E8E93"/></svg>',
+MovaStore:'<svg viewBox="0 0 48 48"><path d="M6 14 L10 38 L38 38 L42 14 Z" fill="#007AFF"/><path d="M6 14 L42 14 L40 8 L8 8 Z" fill="#0051A8"/></svg>',
+FMRadio:'<svg viewBox="0 0 48 48"><rect x="6" y="14" width="36" height="24" rx="6" fill="#FF9500"/><circle cx="24" cy="26" r="7" fill="#fff"/></svg>',
+Clock:'<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="20" fill="#fff"/><path d="M24 10 L24 24 L33 29" fill="none" stroke="#222" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+};
+function iconFor(n){
+  const k=n.replace(/ /g,"");
+  if(k==="Calendar")return ICONS.Calendar.replace("DAY",new Date().getDate());
+  if(ICONS[k])return ICONS[k];
+  const L=esc(n.charAt(0).toUpperCase());
+  return `<svg viewBox="0 0 48 48"><rect width="48" height="48" rx="10" fill="#5856D6"/><text x="24" y="33" text-anchor="middle" font-size="22" font-weight="900" fill="#fff">${L}</text></svg>`;
+}
+
+/* ---------- system state ---------- */
+const sys={bat:null,chg:false,online:navigator.onLine,type:"",eff:""};
+function drawStatus(){
+  const map={"slow-2g":1,"2g":2,"3g":3,"4g":4};
+  const lvl=!sys.online?0:(sys.eff?map[sys.eff]:null);
+  let bars="";
+  if(lvl!==null)for(let i=1;i<=4;i++)bars+=`<span class="bar ${i<=lvl?"":"off"}" style="height:${2+i*2}px"></span>`;
+  let net=!sys.online?"Offline":(sys.type==="wifi"?"WiFi":(sys.type==="cellular"?(sys.eff||"").toUpperCase()||"Data":(sys.eff?sys.eff.toUpperCase():"Online")));
+  const wifi=sys.online&&sys.type==="wifi"?'<svg width="16" height="12" viewBox="0 0 18 12"><path d="M1 8 L6 3 L11 8 L16 3" fill="none" stroke="#fff" stroke-width="2"/><circle cx="9" cy="10" r="1.5" fill="#fff"/></svg>':"";
+  const b=sys.bat==null?'<span>--%</span>':`<span class="batt"><i><b style="width:${Math.max(4,sys.bat)}%"></b></i><u></u></span><span>${sys.bat}%${sys.chg?"+":""}</span>`;
+  $("#sright").innerHTML=`<span>${bars}</span>${wifi}<span>${esc(net)}</span>${b}`;
+}
+async function initSys(){
+  try{if(navigator.getBattery){const b=await navigator.getBattery();const u=()=>{sys.bat=Math.round(b.level*100);sys.chg=b.charging;drawStatus()};b.addEventListener("levelchange",u);b.addEventListener("chargingchange",u);u()}}catch(e){}
+  const c=navigator.connection;
+  const nu=()=>{sys.online=navigator.onLine;sys.type=c&&c.type||"";sys.eff=c&&c.effectiveType||"";drawStatus()};
+  if(c)c.addEventListener("change",nu);
+  addEventListener("online",()=>{nu();mvFlush()});addEventListener("offline",nu);nu();
+  const k=await kcall("battery");if(k&&k.ok){sys.bat=k.level;sys.chg=k.charging;drawStatus()}
+}
+function tick(){const d=new Date();const t=d.getHours()+":"+p2(d.getMinutes());$("#stime").textContent=t;$("#bigTime").textContent=t;$("#lockTime").textContent=t;$("#bigDate").textContent=d.toDateString()}
+
+/* ---------- dialog ---------- */
+function dlg(title,o){
+  o=o||{};const btns=o.btns||["OK","Cancel"];
+  return new Promise(res=>{
+    const d=$("#dlg");d.style.display="flex";
+    d.innerHTML=`<div class="box"><b>${esc(title)}</b>${o.text?`<p>${esc(o.text)}</p>`:""}${o.input!==undefined?`<input id="dlgIn" value="${esc(o.input)}" placeholder="${esc(o.ph||"")}" data-enter="dlgOk">`:""}<div>${btns.map((b,i)=>`<button data-i="${i}">${esc(b)}</button>`).join("")}</div></div>`;
+    window.dlgOk=()=>fin(0);
+    function fin(i){const el=d.querySelector("#dlgIn");const v=el?el.value:"";d.style.display="none";d.innerHTML="";curEl=null;res({i,val:v})}
+    d.querySelectorAll("button").forEach(b=>b.onclick=()=>fin(+b.dataset.i));
+    window.dlgCancel=()=>fin(btns.length-1);
+    moveFocus(0);
+  });
+}
+
+/* ---------- focus system ---------- */
+let curEl=null;
+const lockOn=()=>$("#lock").style.display==="flex";
+const callOn=()=>$("#callov").style.display==="flex";
+function scopeEl(){return callOn()?$("#callov"):lockOn()?$("#lock"):$("#dlg").style.display==="flex"?$("#dlg"):$("#appView")}
+function focList(){return [...scopeEl().querySelectorAll("button,input,textarea,select,.row,a.fl")].filter(e=>e.offsetParent&&!e.disabled)}
+function setFoc(e){if(curEl)curEl.classList.remove("foc");curEl=e;if(e){e.classList.add("foc");e.scrollIntoView({block:"nearest"})}}
+function moveFocus(d){const l=focList();if(!l.length)return;let i=l.indexOf(curEl);i=i<0?0:Math.max(0,Math.min(l.length-1,i+d));setFoc(l[i])}
+
+/* ---------- registry / navigation ---------- */
+const SYSTEM_APPS=["Browser","Calculator","Calendar","Camera","Clock","Contacts","File Manager","FM Radio","Messages","Mova","Mova Store","Notes","Phone","Settings","Tunedrop"];
+const desktopApps=["Phone","Contacts","Messages","Mova","Tunedrop","Camera","File Manager","Calculator","Calendar"];
+const dockApps=["Phone","Mova","Tunedrop","Mova Store"];
+let installed=[];
+let mode="desktop",prevMode="desktop",sel=0,azSel=0,quickSel=0,dockSel=-1,cur="",onLeave=null,appKey=null;
+
+function allApps(){return [...SYSTEM_APPS,...installed.map(a=>a.name)].sort((a,b)=>a.localeCompare(b))}
+function renderDesktop(){
+  const g=$("#desktopGrid");g.innerHTML="";
+  desktopApps.forEach((n,i)=>{const d=document.createElement("div");d.className="app"+(i===sel&&dockSel===-1?" sel":"");d.onclick=()=>{sel=i;dockSel=-1;openApp(n)};d.innerHTML=iconFor(n)+`<span>${esc(n)}</span>`;g.appendChild(d)});
+  document.querySelectorAll(".dockApp").forEach((el,i)=>{el.innerHTML=iconFor(dockApps[i])+(dockApps[i]==="Mova Store"?"Store":dockApps[i]);el.classList.toggle("sel",i===dockSel);el.onclick=()=>openApp(dockApps[i])});
+}
+function renderAZ(){
+  const l=$("#azList");l.innerHTML="";const apps=allApps();
+  apps.forEach((a,i)=>{const d=document.createElement("div");d.className="listApp"+(i===azSel?" sel":"");d.id="az-"+i;d.onclick=()=>{azSel=i;openApp(a)};d.innerHTML=`<div class="l">${iconFor(a)}<span>${esc(a)}</span></div><span>${SYSTEM_APPS.includes(a)?"System":"Installed"}</span>`;l.appendChild(d)});
+  const el=$("#az-"+azSel);if(el)el.scrollIntoView({block:"nearest"});
+}
+const Q={bright:LS.get("os_bright",80),dnd:LS.get("os_dnd",false),torch:false};
+let torchStream=null;
+function quickItems(){return [
+  {t:"Torch - "+(Q.torch?"ON":"OFF"),f:async()=>{if(!Q.torch){let ok=false;const k=await kcall("torch",{on:true});if(k&&k.ok)ok=true;else{try{torchStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"environment"}});await torchStream.getVideoTracks()[0].applyConstraints({advanced:[{torch:true}]});ok=true}catch(e){if(torchStream){torchStream.getTracks().forEach(t=>t.stop());torchStream=null}}}Q.torch=ok;if(!ok)showMsg("Torch not available here")}else{await kcall("torch",{on:false});if(torchStream){torchStream.getTracks().forEach(t=>t.stop());torchStream=null}Q.torch=false}}},
+  {t:"WiFi - "+(sys.type==="wifi"?"CONNECTED":sys.online?"not on WiFi":"OFF"),f:async()=>{const k=await kcall("wifi",{on:true});showMsg(k&&k.ok?"WiFi on":"Change WiFi in system settings")}},
+  {t:"Data - "+(sys.online?(sys.eff||"ONLINE").toUpperCase():"OFFLINE"),f:async()=>{const k=await kcall("data",{on:true});showMsg(k&&k.ok?"Data on":"Change data in system settings")}},
+  {t:"Bluetooth",f:async()=>{const k=await kcall("bluetooth",{on:true});showMsg(k&&k.ok?"Bluetooth on":"Change Bluetooth in system settings")}},
+  {t:"Do Not Disturb - "+(Q.dnd?"ON":"OFF"),f:async()=>{Q.dnd=!Q.dnd;LS.set("os_dnd",Q.dnd);kcall("settings/set",{dnd:Q.dnd})}},
+  {t:"Brightness - "+Q.bright+"%",f:async()=>{const L=[40,60,80,100];Q.bright=L[(L.indexOf(Q.bright)+1)%4];LS.set("os_bright",Q.bright);const k=await kcall("brightness",{value:Q.bright});if(!k||!k.ok)$("#phone").style.filter=`brightness(${Q.bright/100})`}}
+]}
+function renderQuick(){
+  const l=$("#quickList");l.innerHTML="";
+  quickItems().forEach((q,i)=>{const d=document.createElement("div");d.className="listApp"+(i===quickSel?" sel":"");d.textContent=q.t;d.onclick=async()=>{quickSel=i;await q.f();renderQuick()};l.appendChild(d)});
+}
+function setMode(m){
+  prevMode=mode;mode=m;
+  $("#screen").style.display=m==="desktop"?"block":"none";
+  $("#appScreen").style.display=m==="az"?"block":"none";
+  $("#quick").style.display=m==="quick"?"block":"none";
+  $("#appView").style.display=m==="app"?"block":"none";
+  $("#dock").style.display=m==="desktop"?"flex":"none";
+  if(m==="desktop")renderDesktop();if(m==="az")renderAZ();if(m==="quick")renderQuick();
+}
+function leave(){if(onLeave){try{onLeave()}catch(e){}onLeave=null}appKey=null;curEl=null}
+function openApp(name){
+  leave();cur=name;$("#viewTitle").textContent=name;const b=$("#viewBody");b.innerHTML="";
+  const A=APPS[name];
+  if(A)A(b);else{const ia=installed.find(x=>x.name===name);if(ia)runInstalled(b,ia);else b.innerHTML="<p>App not found.</p>"}
+  setMode("app");$("#appView").scrollTop=0;setTimeout(()=>moveFocus(0),30);
+}
+function back(){
+  if($("#dlg").style.display==="flex"){window.dlgCancel&&window.dlgCancel();return}
+  if(cur==="Mova"&&mv.view!=="main"&&mvBack())return;
+  if(cur==="Messages"&&sm.view!=="list"){sm.view="list";smsRender();return}
+  if(cur==="Browser"&&br.page){br.page=null;brRender();return}
+  leave();setMode(prevMode==="app"||prevMode==="quick"?"desktop":prevMode);
+}
+function press(k){
+  if(k==="end"){if(lockOn()&&call.state==="idle")return;if(call.state!=="idle")callEnd();else{leave();setMode("desktop")}return}
+  if(k==="call"){if(lockOn()&&call.state==="idle")return;if(call.state==="ringing")callAnswer();else if(call.state==="idle"){if(cur==="Phone"&&mode==="app"&&ph.num)_dcall(ph.num);else openApp("Phone")}return}
+  if(callOn()){if(k==="up"||k==="left")moveFocus(-1);if(k==="down"||k==="right")moveFocus(1);if(k==="ok"&&curEl)curEl.click();return}
+  if(lockOn()){if(k==="up")moveFocus(-1);if(k==="down")moveFocus(1);if(k==="ok"&&curEl)(/INPUT/.test(curEl.tagName)?curEl.focus():curEl.click());return}
+  if($("#dlg").style.display==="flex"){if(k==="up"||k==="left")moveFocus(-1);if(k==="down"||k==="right")moveFocus(1);if(k==="ok"&&curEl)(/INPUT/.test(curEl.tagName)?curEl.focus():curEl.click());if(k==="back")back();return}
+  if(k==="back"){if(mode==="desktop")return;if(mode==="app"&&appKey&&appKey("back"))return;back();return}
+  if(mode==="desktop"){
+    if(k==="right"){if(dockSel>=0)dockSel=Math.min(3,dockSel+1);else if(sel<desktopApps.length-1)sel++;else{setMode("az");return}}
+    else if(k==="left"){if(dockSel>0)dockSel--;else if(dockSel===0)dockSel=-1;else if(sel>0)sel--}
+    else if(k==="down"){if(dockSel===-1&&sel+3<desktopApps.length)sel+=3;else dockSel=Math.max(0,Math.min(3,dockSel<0?sel%3:dockSel))}
+    else if(k==="up"){if(dockSel>=0)dockSel=-1;else if(sel>=3)sel-=3}
+    else if(k==="ok"){openApp(dockSel>=0?dockApps[dockSel]:desktopApps[sel]);return}
+    else if(k==="star"){setMode("quick");return}
+    renderDesktop();
+  }else if(mode==="az"){
+    const n=allApps().length;
+    if(k==="down")azSel=Math.min(n-1,azSel+1);if(k==="up")azSel=Math.max(0,azSel-1);
+    if(k==="left"){setMode("desktop");return}
+    if(k==="ok"){openApp(allApps()[azSel]);return}
+    if(k==="star"){setMode("quick");return}
+    renderAZ();
+  }else if(mode==="quick"){
+    const n=quickItems().length;
+    if(k==="down")quickSel=Math.min(n-1,quickSel+1);if(k==="up")quickSel=Math.max(0,quickSel-1);
+    if(k==="ok"){quickItems()[quickSel].f().then(renderQuick);return}
+    if(k==="star"||k==="left"){setMode("desktop");return}
+    renderQuick();
+  }else if(mode==="app"){
+    if(appKey&&appKey(k))return;
+    if(k==="up")moveFocus(-1);else if(k==="down")moveFocus(1);
+    else if(k==="ok"){if(!curEl)moveFocus(0);if(curEl)(/INPUT|TEXTAREA|SELECT/.test(curEl.tagName)?curEl.focus():curEl.click())}
+    else if(k==="left")back();
+  }
+}
+document.addEventListener("keydown",e=>{
+  const a=document.activeElement;const typing=a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName);
+  if(typing){
+    if(e.key==="Enter"&&a.dataset.enter&&window[a.dataset.enter]){e.preventDefault();window[a.dataset.enter]()}
+    if(e.key==="Escape")a.blur();return;
+  }
+  const m={ArrowRight:"right",ArrowLeft:"left",ArrowUp:"up",ArrowDown:"down",Enter:"ok","*":"star",Escape:"back",Backspace:"back"}[e.key];
+  if(m){e.preventDefault();press(m)}
+});
+
+/* hardware keys and commands from the kernel */
+async function keyPoll(){
+  const k=await kcall("keys");
+  if(k&&k.ok){
+    (k.keys||[]).forEach(press);
+    (k.cmds||[]).forEach(c=>{if(c.open)openApp(c.open);if(c.home){leave();setMode("desktop")}});
+  }
+  setTimeout(keyPoll,k?120:3000);
+}
+
+/* ---------- lock screen ---------- */
+function unlock(){const p=$("#lockPin").value;if(p===LS.get("os_pin","1234")){$("#lock").style.display="none";$("#lockPin").value="";curEl=null}else{showMsg("Wrong PIN");$("#lockPin").value=""}}
+function lockNow(){$("#lock").style.display="flex";setTimeout(()=>moveFocus(0),30)}
+
+/* =====================================================================
+   APPS
+   ===================================================================== */
+const APPS={};
+
+/* ---------- calls (state shared by Phone app, overlay and kernel) ---------- */
+const call={state:"idle",num:"",dir:"out",t0:0,st:0,sp:false,tm:null};
+const calls={log:()=>LS.get("os_calls",[]),add:e=>{const l=calls.log();l.unshift(e);LS.set("os_calls",l.slice(0,60))}};
+const ph={num:""};
+window._dcall=async n=>{
+  n=String(n||"").replace(/[^\d+*#]/g,"");
+  if(!n)return showMsg("Enter a number");
+  if(call.state!=="idle")return showMsg("Already in a call");
+  const k=await kcall("call/dial",{number:n});
+  if(k===null){calls.add({n,t:Date.now(),d:"out",dur:0});showMsg("No modem - call not placed");if(cur==="Phone"&&mode==="app")phoneRender();return}
+  if(!k.ok)return showMsg(k.error||"Call failed");
+  Object.assign(call,{state:"dialing",num:n,dir:"out",t0:0,st:Date.now()});callUI();
+};
+async function callAnswer(){await kcall("call/answer",{});Object.assign(call,{state:"active",t0:Date.now(),st:Date.now()});callUI()}
+async function callEnd(){await kcall("call/end",{});callDone()}
+async function callSpk(){call.sp=!call.sp;await kcall("call/speaker",{on:call.sp});callUI()}
+function callDone(){
+  const dur=call.t0?Math.round((Date.now()-call.t0)/1000):0;
+  if(call.num)calls.add({n:call.num,t:Date.now(),d:(call.dir==="in"&&!call.t0)?"missed":call.dir,dur});
+  Object.assign(call,{state:"idle",num:"",t0:0,sp:false});callUI();
+  if(cur==="Phone"&&mode==="app")phoneRender();
+}
+function callUI(){
+  const o=$("#callov");clearInterval(call.tm);
+  if(call.state==="idle"){o.style.display="none";o.innerHTML="";curEl=null;return}
+  const st=call.state==="ringing"?"Incoming call":call.state==="dialing"?"Calling...":"In call";
+  o.style.display="flex";
+  o.innerHTML=`<div class="box" style="text-align:center"><small>${st}</small><h2>${esc(nameFor(call.num))}</h2><p>${esc(call.num)}</p><p id="ctm"></p>${call.state==="ringing"?'<button onclick="callAnswer()">Answer</button>':'<button onclick="callSpk()">Speaker: '+(call.sp?"ON":"OFF")+'</button>'}<button onclick="callEnd()">${call.state==="ringing"?"Reject":"End call"}</button></div>`;
+  if(call.state==="active")call.tm=setInterval(()=>{const e=$("#ctm");if(e){const s=Math.floor((Date.now()-call.t0)/1000);e.textContent=p2(Math.floor(s/60))+":"+p2(s%60)}},500);
+  curEl=null;moveFocus(0);
+}
+async function callPoll(){
+  const k=await kcall("call/state");if(!k||!k.ok)return;
+  if(k.state==="ringing"&&call.state==="idle"){Object.assign(call,{state:"ringing",num:k.number||"Unknown",dir:"in",t0:0,st:Date.now()});callUI()}
+  else if(k.state==="active"&&call.state!=="active"){Object.assign(call,{state:"active",num:call.num||k.number||"",t0:Date.now(),st:Date.now()});callUI()}
+  else if(k.state==="idle"&&call.state!=="idle"&&Date.now()-call.st>2500)callDone();
+}
+
+/* ---------- Phone ---------- */
+APPS["Phone"]=function(b){phoneRender()};
+function phoneRender(){
+  const b=$("#viewBody"),L=calls.log().slice(0,20);
+  b.innerHTML=`<input id="dial" value="${esc(ph.num)}" placeholder="Number" inputmode="tel" data-enter="phCall">
+  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:4px">${["1","2","3","4","5","6","7","8","9","*","0","#"].map(k=>`<button style="margin:0" onclick="_dk('${k}')">${k}</button>`).join("")}</div>
+  <button onclick="phCall()">CALL</button><button onclick="_dx()">Delete</button><button onclick="_dz()">Clear</button>
+  <h3 style="margin-top:8px">Call log</h3>${L.map(c=>`<div class="row" data-n="${esc(c.n)}" onclick="_dcall(this.dataset.n)"><b>${esc(nameFor(c.n))}</b> <small>${c.d==="missed"?"Missed":c.d==="in"?"Incoming":"Outgoing"}${c.dur?" "+c.dur+"s":""}</small><br><small>${new Date(c.t).toLocaleString()}</small></div>`).join("")||"<p class=dim>No calls yet.</p>"}`;
+  $("#dial").oninput=e=>{ph.num=e.target.value};
+  appKey=k=>{if(/^[0-9]$/.test(k)){_dk(k);return true}if(k==="hash"){_dk("#");return true}if(k==="star"){_dk("*");return true}return false};
+}
+window._dk=k=>{ph.num+=k;const d=$("#dial");if(d)d.value=ph.num};
+window._dx=()=>{ph.num=ph.num.slice(0,-1);const d=$("#dial");if(d)d.value=ph.num};
+window._dz=()=>{ph.num="";const d=$("#dial");if(d)d.value=""};
+window.phCall=()=>_dcall(ph.num);
+
+/* ---------- Contacts ---------- */
+APPS["Contacts"]=function(b){
+  function draw(){
+    const cs=LS.get("os_contacts",[]);
+    b.innerHTML=`<input id="cn" placeholder="Name"><input id="cp" placeholder="Phone" inputmode="tel"><button onclick="_ca()">Add contact</button>
+    <p class=dim>Mova contacts are in Mova &gt; Settings.</p>
+    ${cs.map((c,i)=>`<div class="row"><b>${esc(c.n)}</b> ${esc(c.p)}<br><button onclick="_cc(${i})">Call</button><button onclick="_cm(${i})">Message</button><button onclick="_cd(${i})">Delete</button></div>`).join("")||"<p class=dim>No contacts yet.</p>"}`;
+  }
+  window._ca=()=>{const n=$("#cn").value.trim(),p=$("#cp").value.trim();if(!n||!p)return showMsg("Name and phone");const cs=LS.get("os_contacts",[]);cs.push({n,p});cs.sort((a,b)=>a.n.localeCompare(b.n));LS.set("os_contacts",cs);draw()};
+  window._cc=i=>{_dcall(LS.get("os_contacts",[])[i].p)};
+  window._cm=i=>{const n=LS.get("os_contacts",[])[i].p;openApp("Messages");smsOpen(n)};
+  window._cd=i=>{const cs=LS.get("os_contacts",[]);cs.splice(i,1);LS.set("os_contacts",cs);draw()};
+  draw();
+};
+
+/* ---------- Messages (SMS) ---------- */
+const sms={list:()=>LS.get("os_sms",[]),save:l=>LS.set("os_sms",l.sort((a,c)=>a.t-c.t).slice(-500)),add:m=>{const l=sms.list();l.push(m);sms.save(l)}};
+const sm={view:"list",num:""};
+APPS["Messages"]=function(b){sm.view="list";smsRender();smsSync().then(n=>{if(n&&cur==="Messages"&&mode==="app")smsRender()})};
+async function smsSync(){
+  const k=await kcall("sms/inbox");if(!k||!k.ok)return 0;
+  const l=sms.list();let n=0;
+  (k.messages||[]).forEach(m=>{if(!l.some(x=>x.id===m.id)){l.push({id:m.id,n:m.number,x:m.text,t:m.time,d:"in",r:0});n++}});
+  if(n)sms.save(l);return n;
+}
+async function smsPoll(){
+  const n=await smsSync();
+  if(n){showMsg("New message ("+n+")");if(cur==="Messages"&&mode==="app"&&sm.view!=="new"&&!document.activeElement.matches("input"))smsRender()}
+}
+function smsRender(){
+  const b=$("#viewBody");appKey=null;
+  const L=sms.list();
+  if(sm.view==="new"){
+    const cs=LS.get("os_contacts",[]);
+    b.innerHTML=`<input id="sn" placeholder="Number" inputmode="tel" data-enter="smsStart"><button onclick="smsStart()">Start chat</button><h3>Contacts</h3>${cs.map(c=>`<div class="row" data-n="${esc(c.p)}" onclick="smsOpen(this.dataset.n)"><b>${esc(c.n)}</b> ${esc(c.p)}</div>`).join("")||"<p class=dim>No contacts.</p>"}`;
+  }else if(sm.view==="thread"){
+    const keep=$("#smIn")?$("#smIn").value:"";
+    const T=L.filter(m=>numEq(m.n,sm.num)||m.n===sm.num).sort((a,c)=>a.t-c.t);
+    let ch=false;T.forEach(m=>{if(!m.r){m.r=1;ch=true}});if(ch)sms.save(L);
+    b.innerHTML=`<h3>${esc(nameFor(sm.num))}</h3><div id="smBox">${T.map(m=>`<div class="row ${m.d==="out"?"me":""}"><b>${m.d==="out"?"You":esc(nameFor(m.n))}</b><br>${esc(m.x)}<br><small>${new Date(m.t).toLocaleString()}${m.s?" - "+esc(m.s):""}</small></div>`).join("")||"<p class=dim>No messages yet.</p>"}</div>
+    <input id="smIn" placeholder="Type message" data-enter="smsSend"><button onclick="smsSend()">Send</button><button data-n="${esc(sm.num)}" onclick="_dcall(this.dataset.n)">Call</button><button onclick="smsDelThread()">Delete chat</button>`;
+    $("#smIn").value=keep;$("#appView").scrollTop=$("#appView").scrollHeight;
+  }else{
+    const g={};L.forEach(m=>{const key=m.n.replace(/\D/g,"").slice(-9)||m.n;(g[key]=g[key]||[]).push(m)});
+    const th=Object.values(g).map(a=>{a.sort((p,q)=>p.t-q.t);return {n:a[a.length-1].n,last:a[a.length-1],nw:a.some(m=>m.d==="in"&&!m.r)}}).sort((a,c)=>c.last.t-a.last.t);
+    b.innerHTML=`<button onclick="sm.view='new';smsRender()">New message</button><button onclick="smsSync().then(smsRender)">Refresh</button>
+    ${th.map(t=>`<div class="row" data-n="${esc(t.n)}" onclick="smsOpen(this.dataset.n)"><b>${esc(nameFor(t.n))}</b>${t.nw?" <small>NEW</small>":""}<br><small>${esc(t.last.x.slice(0,50))}</small></div>`).join("")||"<p class=dim>No messages.</p>"}`;
+  }
+  setTimeout(()=>{if(!curEl||!document.contains(curEl))moveFocus(0)},20);
+}
+window.smsOpen=n=>{sm.num=n;sm.view="thread";smsRender()};
+window.smsStart=()=>{const n=$("#sn").value.replace(/[^\d+*#]/g,"");if(!n)return showMsg("Enter a number");smsOpen(n)};
+window.smsSend=async()=>{
+  const i=$("#smIn"),x=i.value.trim();if(!x)return;i.value="";
+  const m={id:"l"+Date.now(),n:sm.num,x,t:Date.now(),d:"out",r:1,s:"sending"};
+  const k=await kcall("sms/send",{to:sm.num,text:x});
+  m.s=k===null?"not sent - no modem":(k.ok?"sent":"failed");
+  sms.add(m);smsRender();
+};
+window.smsDelThread=async()=>{
+  const r=await dlg("Delete this chat?",{btns:["Delete","Cancel"]});if(r.i!==0)return;
+  sms.save(sms.list().filter(m=>!(numEq(m.n,sm.num)||m.n===sm.num)));sm.view="list";smsRender();
+};
+
+/* ---------- Calculator ---------- */
+APPS["Calculator"]=function(b){
+  let a=null,op=null,c="0",fresh=true;
+  const show=()=>{$("#cs").value=c};
+  b.innerHTML=`<input id="cs" value="0" readonly style="text-align:right;font-size:26px"><div>${["7","8","9","/","4","5","6","*","1","2","3","-","0",".","=","+","C"].map(k=>`<button style="width:23%" onclick="_k('${k}')">${k==="*"?"x":k}</button>`).join("")}</div>`;
+  const calc=()=>{const x=parseFloat(a),y=parseFloat(c);let r=op==="+"?x+y:op==="-"?x-y:op==="*"?x*y:op==="/"?(y===0?NaN:x/y):y;return isNaN(r)?"Error":String(+r.toFixed(10))};
+  window._k=k=>{
+    if(/[0-9.]/.test(k)){if(fresh){c=k==="."?"0.":k;fresh=false}else if(!(k==="."&&c.includes(".")))c+=k}
+    else if(k==="C"){a=null;op=null;c="0";fresh=true}
+    else if(k==="="){if(op!==null&&a!==null){c=calc();a=null;op=null;fresh=true}}
+    else{if(op!==null&&a!==null&&!fresh){c=calc()}a=c;op=k;fresh=true}
+    show();
+  };
+};
+
+/* ---------- Notes ---------- */
+APPS["Notes"]=function(b){
+  b.innerHTML=`<textarea id="na" rows="12" placeholder="Write a note...">${esc(LS.get("os_note",""))}</textarea><button onclick="_ns()">Save</button><p class=dim>Notes are also saved automatically.</p>`;
+  window._ns=()=>{LS.set("os_note",$("#na").value);showMsg("Note saved")};
+  $("#na").oninput=()=>LS.set("os_note",$("#na").value);
+};
+
+/* ---------- Clock ---------- */
+APPS["Clock"]=function(b){
+  let t0=0,acc=0,run=false;
+  b.innerHTML=`<h1 id="ck" style="font-size:48px;text-align:center"></h1><p id="cdt" class=dim style="text-align:center"></p><h3>Stopwatch</h3><h2 id="sw">00:00.0</h2><button onclick="_sw()">Start / Stop</button><button onclick="_sz()">Reset</button>`;
+  const fmt=ms=>{const s=ms/1000;return p2(Math.floor(s/60))+":"+p2(Math.floor(s%60))+"."+Math.floor((s*10)%10)};
+  const iv=setInterval(()=>{const d=new Date();const e=$("#ck");if(!e)return;e.textContent=p2(d.getHours())+":"+p2(d.getMinutes())+":"+p2(d.getSeconds());$("#cdt").textContent=d.toDateString();$("#sw").textContent=fmt(acc+(run?Date.now()-t0:0))},100);
+  window._sw=()=>{if(run){acc+=Date.now()-t0;run=false}else{t0=Date.now();run=true}};
+  window._sz=()=>{acc=0;t0=Date.now()};
+  onLeave=()=>clearInterval(iv);
+};
+
+/* ---------- Calendar (full month) ---------- */
+const cal={sel:new Date()};
+const ymd=d=>d.getFullYear()+"-"+p2(d.getMonth()+1)+"-"+p2(d.getDate());
+const MONTHS=["January","February","March","April","May","June","July","August","September","October","November","December"];
+APPS["Calendar"]=function(b){cal.sel=new Date();calRender()};
+function calRender(){
+  const b=$("#viewBody"),s=cal.sel,y=s.getFullYear(),m=s.getMonth(),sk=ymd(s),tk=ymd(new Date());
+  const ev=LS.get("os_events",[]).map((e,i)=>({t:e.t,d:e.d,i}));
+  const first=new Date(y,m,1).getDay(),days=new Date(y,m+1,0).getDate();
+  let cells=["S","M","T","W","T","F","S"].map(x=>`<b>${x}</b>`).join("");
+  for(let i=0;i<first;i++)cells+="<span></span>";
+  for(let d=1;d<=days;d++){const k=y+"-"+p2(m+1)+"-"+p2(d);cells+=`<div class="cd${k===sk?" cs":""}${k===tk?" ct":""}" onclick="calPick(${d})">${d}${ev.some(e=>e.d===k)?"<i></i>":""}</div>`}
+  const dayEv=ev.filter(e=>e.d===sk),all=[...ev].sort((a,c)=>a.d.localeCompare(c.d));
+  b.innerHTML=`<div style="display:flex;gap:6px;align-items:center"><button onclick="calMonth(-1)">Prev</button><b style="flex:1;text-align:center">${MONTHS[m]} ${y}</b><button onclick="calMonth(1)">Next</button></div>
+  <div class="cal">${cells}</div>
+  <p><b>${esc(s.toDateString())}</b></p>
+  ${dayEv.map(e=>`<div class="row"><b>${esc(e.t)}</b><br><button onclick="_ed(${e.i})">Delete</button></div>`).join("")||"<p class=dim>No events on this day.</p>"}
+  <input id="ed" type="date" value="${sk}"><input id="et" placeholder="Event title" data-enter="_ea"><button onclick="_ea()">Add event</button><button onclick="calToday()">Today</button>
+  <h3>All events</h3>${all.map(e=>`<div class="row"><b>${esc(e.t)}</b> <small>${esc(e.d)}</small><br><button onclick="_ed(${e.i})">Delete</button></div>`).join("")||"<p class=dim>No events.</p>"}`;
+  appKey=k=>{
+    const d=new Date(cal.sel);
+    if(k==="left")d.setDate(d.getDate()-1);else if(k==="right")d.setDate(d.getDate()+1);
+    else if(k==="up")d.setDate(d.getDate()-7);else if(k==="down")d.setDate(d.getDate()+7);
+    else if(k==="ok"){calKeyOk();return true}else return false;
+    cal.sel=d;calRender();return true;
+  };
+}
+window.calPick=d=>{cal.sel=new Date(cal.sel.getFullYear(),cal.sel.getMonth(),d);calRender()};
+window.calMonth=n=>{cal.sel=new Date(cal.sel.getFullYear(),cal.sel.getMonth()+n,1);calRender()};
+window.calToday=()=>{cal.sel=new Date();calRender()};
+window._ea=()=>{const t=$("#et").value.trim(),d=$("#ed").value;if(!t||!d)return showMsg("Date and title");const ev=LS.get("os_events",[]);ev.push({t,d});LS.set("os_events",ev);cal.sel=new Date(d+"T00:00:00");calRender()};
+window._ed=i=>{const ev=LS.get("os_events",[]);ev.splice(i,1);LS.set("os_events",ev);calRender()};
+window.calKeyOk=async()=>{
+  const r=await dlg("Day "+ymd(cal.sel),{btns:["Add event","Delete day events","Cancel"]});
+  if(r.i===0){const t=await dlg("Event title",{input:""});if(t.i===0&&t.val.trim()){const ev=LS.get("os_events",[]);ev.push({t:t.val.trim(),d:ymd(cal.sel)});LS.set("os_events",ev);calRender()}}
+  else if(r.i===1){LS.set("os_events",LS.get("os_events",[]).filter(e=>e.d!==ymd(cal.sel)));calRender()}
+};
+
+/* ---------- Camera ---------- */
+APPS["Camera"]=function(b){
+  let stream=null,face="environment";
+  b.innerHTML=`<video id="cv" autoplay playsinline muted></video><div><button onclick="_cs()">Take Photo</button><button onclick="_cf()">Flip</button></div><p id="cm" class=dim></p>`;
+  async function start(){
+    if(stream)stream.getTracks().forEach(t=>t.stop());
+    try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:face},audio:false});$("#cv").srcObject=stream}catch(e){$("#cm").textContent="Camera not available: "+e.message}
+  }
+  window._cf=()=>{face=face==="environment"?"user":"environment";start()};
+  window._cs=async()=>{
+    const v=$("#cv");if(!v.videoWidth)return showMsg("Camera not ready");
+    const c=document.createElement("canvas");c.width=v.videoWidth;c.height=v.videoHeight;c.getContext("2d").drawImage(v,0,0);
+    c.toBlob(async bl=>{await dbPut("photos",{id:"p"+Date.now(),name:"IMG_"+Date.now()+".jpg",blob:bl});showMsg("Saved to Gallery")},"image/jpeg",.92);
+  };
+  onLeave=()=>{if(stream)stream.getTracks().forEach(t=>t.stop())};
+  start();
+};
+
+/* ---------- File Manager ---------- */
+APPS["File Manager"]=function(b){
+  async function draw(){
+    const ph=await dbAll("photos"),au=await dbAll("audio");
+    let est="";try{const e=await navigator.storage.estimate();est=`Used ${(e.usage/1048576).toFixed(1)} MB of ${(e.quota/1048576).toFixed(0)} MB`}catch(e){}
+    b.innerHTML=`<p>${esc(est)}</p><button onclick="_fp()">Open a file</button>
+    <h3>Gallery (${ph.length})</h3>${ph.map(p=>`<div class="row"><img src="${URL.createObjectURL(p.blob)}"><small>${esc(p.name)}</small><br><button onclick="_fd('photos','${p.id}')">Delete</button></div>`).join("")||"<p class=dim>No photos.</p>"}
+    <h3>Music (${au.length})</h3>${au.map(a=>`<div class="row"><b>${esc(a.title)}</b><br><button onclick="_fa('${a.id}')">Play in Tunedrop</button><button onclick="_fd('audio','${a.id}')">Delete</button></div>`).join("")||"<p class=dim>No local music. Open an audio file to add it.</p>"}`;
+  }
+  window._fd=async(s,id)=>{await dbDel(s,id);draw()};
+  window._fa=async id=>{const all=await dbAll("audio");const i=all.findIndex(x=>x.id===id);tdPlayList(all.map(localSong),i);showMsg("Playing in Tunedrop")};
+  window._fp=()=>{const p=$("#pick");p.value="";p.accept="*/*";p.multiple=false;p.onchange=()=>{if(p.files[0])openFile(p.files[0]).then(draw)};p.click()};
+  draw();
+};
+async function openFile(f){
+  const n=f.name.toLowerCase();
+  if(f.type.startsWith("audio/")||/\.(mp3|m4a|aac|wav|ogg|opus|flac|amr)$/.test(n)){await handleAudioFile(f);return}
+  if(f.type.startsWith("image/")){await dbPut("photos",{id:"p"+Date.now(),name:f.name,blob:f});showMsg("Added to Gallery");return}
+  if(/\.(apk|mova|html?)$/.test(n)||f.type==="application/vnd.android.package-archive"){showMsg("Blocked - Install only from Mova Store");return}
+  showMsg("No app can open this file");
+}
+
+/* ---------- FM Radio ---------- */
+APPS["FM Radio"]=function(b){
+  b.innerHTML=`<p class=dim>Internet radio stations (radio-browser.info). Real FM needs the chip driver.</p><div id="rl"><p>Loading stations...</p></div>`;
+  fetch("https://de1.api.radio-browser.info/json/stations/search?limit=25&hidebroken=true&order=clickcount&reverse=true&codec=MP3").then(r=>r.json()).then(L=>{
+    window._radio=L;$("#rl").innerHTML=L.map((s,i)=>`<div class="row" onclick="_rp(${i})"><b>${esc(s.name.trim())}</b><br><small>${esc(s.country||"")} ${esc((s.tags||"").split(",")[0]||"")}</small></div>`).join("");setTimeout(()=>moveFocus(0),20);
+  }).catch(()=>{$("#rl").innerHTML="<p>Could not load stations. Check your connection.</p>"});
+  window._rp=i=>{const s=window._radio[i];tdPlayList([{title:s.name.trim(),artist:"Radio",url:s.url_resolved,preview:false}],0)};
+};
+
+/* ---------- Settings ---------- */
+APPS["Settings"]=function(b){
+  async function draw(){
+    let est="unknown";try{const e=await navigator.storage.estimate();est=`${(e.usage/1048576).toFixed(1)} MB used of ${(e.quota/1048576).toFixed(0)} MB`}catch(e){}
+    const k=await kcall("ping");
+    b.innerHTML=`<div class="row"><b>Battery</b><br>${sys.bat==null?"Not available in this browser":sys.bat+"%"+(sys.chg?" (charging)":"")}</div>
+    <div class="row"><b>Network</b><br>${sys.online?"Online":"Offline"} ${esc(sys.type)} ${esc(sys.eff)}</div>
+    <div class="row"><b>Storage</b><br>${esc(est)}</div>
+    <div class="row"><b>Kernel</b><br>${k&&k.ok?"Connected - "+esc(k.name||"")+" "+esc(k.version||""):"Not running. Browser features are used."}</div>
+    <div class="row"><b>Security</b><br>Lock screen PIN<br><button onclick="_sp()">Change PIN</button><button onclick="lockNow()">Lock now</button><button onclick="_sl()">Lock on start: ${LS.get("os_lockon",true)?"ON":"OFF"}</button></div>
+    <div class="row"><b>Reset</b><br><button onclick="_sr()">Erase all Mova OS data</button></div>`;
+  }
+  window._sp=async()=>{const r=await dlg("New PIN (digits)",{input:""});if(r.i===0&&/^\d{4,8}$/.test(r.val)){LS.set("os_pin",r.val);showMsg("PIN changed")}else if(r.i===0)showMsg("Use 4 to 8 digits")};
+  window._sl=()=>{LS.set("os_lockon",!LS.get("os_lockon",true));draw()};
+  window._sr=async()=>{const r=await dlg("Erase everything?",{text:"Chats stay on the server. Local notes, photos, music and apps are deleted.",btns:["Erase","Cancel"]});if(r.i===0){localStorage.clear();indexedDB.deleteDatabase("movaos");location.reload()}};
+  draw();
+};
+
+/* ---------- Browser ---------- */
+const br={q:"",src:"wiki",results:[],page:null,note:""};
+APPS["Browser"]=function(b){brRender()};
+function brRender(){
+  const b=$("#viewBody");
+  if(br.page){
+    b.innerHTML=`<h3>${esc(br.page.title)}</h3><div id="pg">${br.page.text.split("\n").filter(Boolean).map(p=>`<p>${esc(p)}</p>`).join("")}</div><a class="fl" href="${esc(br.page.url)}" target="_blank" style="color:#FFD700;display:block;margin:8px 0">Open original page</a>`;
+    appKey=k=>{if(k==="down"){$("#appView").scrollBy(0,70);return true}if(k==="up"){$("#appView").scrollBy(0,-70);return true}return false};return;
+  }
+  appKey=null;
+  b.innerHTML=`<input id="bq" value="${esc(br.q)}" placeholder="Search or type a topic" data-enter="brGo">
+  <div class="tabs"><button class="${br.src==="wiki"?"on":""}" onclick="brSrc('wiki')">Wikipedia</button><button class="${br.src==="ddg"?"on":""}" onclick="brSrc('ddg')">DuckDuckGo</button></div>
+  <button onclick="brGo()">Search</button>
+  <p class=dim>${esc(br.note)}</p>
+  ${br.results.map((r,i)=>`<div class="row" onclick="brOpen(${i})"><b>${esc(r.title)}</b><br><small>${esc(r.snip||"")}</small></div>`).join("")}`;
+}
+window.brSrc=s=>{br.q=$("#bq")?$("#bq").value:br.q;br.src=s;brRender()};
+window.brGo=async()=>{
+  const q=$("#bq").value.trim();if(!q)return;br.q=q;br.note="Searching...";br.results=[];brRender();
+  try{
+    if(br.src==="wiki"){
+      const r=await fetch(`https://en.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(q)}&srlimit=12&format=json&origin=*`);
+      const j=await r.json();br.results=j.query.search.map(s=>({title:s.title,snip:s.snippet.replace(/<[^>]+>/g,""),kind:"wiki"}));
+    }else{
+      const r=await fetch(`https://api.duckduckgo.com/?q=${encodeURIComponent(q)}&format=json&no_html=1&skip_disambig=1`);
+      const j=await r.json();const out=[];
+      if(j.AbstractText)out.push({title:j.Heading||q,snip:j.AbstractText,url:j.AbstractURL,kind:"ddg",text:j.AbstractText});
+      (j.RelatedTopics||[]).forEach(t=>{if(t.Text)out.push({title:t.Text.slice(0,70),snip:t.Text,url:t.FirstURL,kind:"ddg",text:t.Text});(t.Topics||[]).forEach(x=>out.push({title:x.Text.slice(0,70),snip:x.Text,url:x.FirstURL,kind:"ddg",text:x.Text}))});
+      br.results=out.slice(0,15);
+    }
+    br.note=br.results.length?"":"No results. Try another word or the other source.";
+  }catch(e){br.note="Search failed: "+e.message}
+  brRender();setTimeout(()=>moveFocus(0),20);
+};
+window.brOpen=async i=>{
+  const r=br.results[i];
+  if(r.kind==="ddg"){br.page={title:r.title,text:r.text,url:r.url||"https://duckduckgo.com/?q="+encodeURIComponent(br.q)};brRender();return}
+  br.note="Loading...";
+  try{
+    const u=`https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&exsectionformat=plain&titles=${encodeURIComponent(r.title)}&format=json&origin=*`;
+    const j=await(await fetch(u)).json();const p=Object.values(j.query.pages)[0];
+    br.page={title:r.title,text:(p.extract||"No content").slice(0,20000),url:"https://en.wikipedia.org/wiki/"+encodeURIComponent(r.title.replace(/ /g,"_"))};
+  }catch(e){showMsg("Could not load page");br.note=""}
+  brRender();$("#appView").scrollTop=0;
+};
+
+/* ---------- Tunedrop ---------- */
+const aud=$("#aud");
+const TD={list:[],i:0,now:"",tab:"home",pt:null,liked:LS.get("td_liked",[])};
+function localSong(a){return {title:a.title,artist:a.artist||"This phone",url:URL.createObjectURL(a.blob),local:true,id:a.id}}
+function drawNow(){$("#nowp").textContent=TD.now?"Now playing: "+TD.now:""}
+function tdPlayList(list,i){
+  TD.list=list;TD.i=i;const s=list[i];if(!s||!s.url){showMsg("No audio for this song");return}
+  aud.src=s.url;aud.play().catch(()=>showMsg("Press play"));
+  TD.now=s.title+" - "+s.artist;drawNow();clearTimeout(TD.pt);
+  if(s.preview)TD.pt=setTimeout(()=>aud.pause(),30500);
+  if("mediaSession" in navigator){navigator.mediaSession.metadata=new MediaMetadata({title:s.title,artist:s.artist});navigator.mediaSession.setActionHandler("nexttrack",tdNext);navigator.mediaSession.setActionHandler("previoustrack",tdPrev)}
+  const t=$("#tdNow");if(t)t.textContent="Now playing: "+TD.now;
+}
+function tdNext(){if(TD.i+1<TD.list.length)tdPlayList(TD.list,TD.i+1)}
+function tdPrev(){if(TD.i>0)tdPlayList(TD.list,TD.i-1)}
+aud.addEventListener("ended",tdNext);
+async function handleAudioFile(f){
+  const rec={id:"a"+Date.now()+Math.random().toString(36).slice(2,6),title:f.name.replace(/\.[^.]+$/,""),artist:"This phone",blob:f};
+  await dbPut("audio",rec);const all=await dbAll("audio");tdPlayList(all.map(localSong),all.findIndex(x=>x.id===rec.id));showMsg("Playing: "+rec.title);
+}
+if("launchQueue" in window)launchQueue.setConsumer(async p=>{for(const h of p.files||[]){try{await handleAudioFile(await h.getFile())}catch(e){}}});
+addEventListener("dragover",e=>e.preventDefault());
+addEventListener("drop",e=>{e.preventDefault();[...(e.dataTransfer.files||[])].forEach(openFile)});
+
+function jsonp(url){return new Promise(res=>{const n="dz"+Date.now()+Math.floor(Math.random()*999);window[n]=d=>{res(d);delete window[n];s.remove()};const s=document.createElement("script");s.src=url+"&callback="+n;s.onerror=()=>{res(null);s.remove()};document.body.appendChild(s);setTimeout(()=>res(null),7000)})}
+async function tdFetchJamendo(extra){try{const j=await(await fetch(`https://api.jamendo.com/v3.0/tracks/?client_id=${TDC.JAMENDO}&format=json&limit=15&audioformat=mp32&include=musicinfo${extra}`)).json();return (j.results||[]).map(t=>({title:t.name,artist:t.artist_name,url:t.audio,dl:t.audiodownload||t.audio}))}catch(e){return []}}
+async function tdFetchAudius(path){try{const j=await(await fetch(`https://api.audius.co/v1/tracks/${path}${path.includes("?")?"&":"?"}app_name=tunedrop`)).json();return (j.data||[]).slice(0,12).map(t=>({title:t.title,artist:(t.user&&t.user.name)||"Audius",url:`https://api.audius.co/v1/tracks/${t.id}/stream?app_name=tunedrop`}))}catch(e){return []}}
+async function tdTrending(){const [a,b]=await Promise.all([tdFetchJamendo("&order=popularity_week"),tdFetchAudius("trending?limit=12")]);return [...a,...b]}
+async function tdSearchAll(q){
+  const e=encodeURIComponent(q);
+  const [a,b,c,d]=await Promise.all([
+    tdFetchJamendo("&search="+e),
+    tdFetchAudius("search?query="+e+"&limit=12"),
+    fetch(`https://api.openverse.org/v1/audio/?q=${e}&page_size=8`).then(r=>r.json()).then(j=>(j.results||[]).map(t=>({title:t.title||"Audio",artist:t.creator||"Unknown",url:t.url}))).catch(()=>[]),
+    jsonp(`https://api.deezer.com/search?q=${e}&output=jsonp`).then(j=>((j&&j.data)||[]).slice(0,8).map(t=>({title:t.title,artist:t.artist&&t.artist.name||"",url:t.preview,preview:true})))
+  ]);
+  return [...a,...b,...c,...d];
+}
+async function tdChannel(){
+  const out=[];
+  try{
+    const j=await(await fetch(`https://api.telegram.org/bot${TDC.BOT}/getUpdates?limit=100&allowed_updates=${encodeURIComponent('["channel_post"]')}`)).json();
+    for(const u of (j.result||[])){const p=u.channel_post;if(!p||!(p.audio||p.document))continue;const f=p.audio||p.document;
+      try{const fj=await(await fetch(`https://api.telegram.org/bot${TDC.BOT}/getFile?file_id=${f.file_id}`)).json();if(fj.ok)out.unshift({title:f.title||f.file_name||p.caption||"My song",artist:f.performer||"My Channel",url:`https://api.telegram.org/file/bot${TDC.BOT}/${fj.result.file_path}`})}catch(e){}}
+  }catch(e){}
+  return out;
+}
+APPS["Tunedrop"]=function(b){
+  let shown=[];
+  function head(){
+    return `<p id="tdNow" class="dim">${TD.now?"Now playing: "+esc(TD.now):"Nothing playing"}</p>
+    <div><button onclick="_tp()">Play/Pause</button><button onclick="tdPrev()">Prev</button><button onclick="tdNext()">Next</button></div>
+    <div class="tabs">${[["home","Home"],["search","Search"],["phone","Phone"],["liked","Liked"]].map(t=>`<button class="${TD.tab===t[0]?"on":""}" onclick="_tt('${t[0]}')">${t[1]}</button>`).join("")}</div>`;
+  }
+  function songs(list){
+    shown=list;
+    return list.map((s,i)=>`<div class="row" onclick="_ts(${i})"><b>${esc(s.title)}</b><br><small>${esc(s.artist)}${s.preview?" - 30s preview":""}</small></div>`).join("")||"<p class=dim>Nothing here yet.</p>";
+  }
+  async function draw(){
+    b.innerHTML=head()+`<div id="tdBody"><p>Loading...</p></div>`;
+    const body=$("#tdBody");
+    if(TD.tab==="home"){const l=await tdTrending();const ch=await tdChannel();body.innerHTML=songs([...ch,...l])}
+    else if(TD.tab==="search"){body.innerHTML=`<input id="tq" placeholder="Search song or artist" data-enter="tdGo"><button onclick="tdGo()">Search</button><div id="tr"></div>`}
+    else if(TD.tab==="phone"){const au=await dbAll("audio");body.innerHTML=`<button onclick="_tadd()">Add audio from phone</button><p class=dim>Open any audio file in File Manager or drop it here and it plays in Tunedrop.</p>`+(au.length?songs(au.map(localSong)):"")+(au.length?`<button onclick="_tclear()">Remove all local music</button>`:"")}
+    else if(TD.tab==="liked"){body.innerHTML=songs(TD.liked)}
+    setTimeout(()=>moveFocus(0),20);
+  }
+  window._tt=t=>{TD.tab=t;draw()};
+  window._ts=i=>{const s=shown[i];if(!s)return;dlg(s.title,{btns:["Play","Like","Download","Cancel"]}).then(async r=>{if(r.i===0)tdPlayList(shown,i);else if(r.i===1){TD.liked.push(s);LS.set("td_liked",TD.liked);showMsg("Liked")}else if(r.i===2)tdDownload(s)})};
+  window._tp=()=>{aud.paused?aud.play():aud.pause()};
+  window.tdGo=async()=>{const q=$("#tq").value.trim();if(!q)return;$("#tr").innerHTML="<p>Searching...</p>";const l=await tdSearchAll(q);$("#tr").innerHTML=songs(l);moveFocus(0)};
+  window._tadd=()=>{const p=$("#pick");p.value="";p.accept="audio/*";p.multiple=true;p.onchange=async()=>{for(const f of p.files)await dbPut("audio",{id:"a"+Date.now()+Math.random().toString(36).slice(2,6),title:f.name.replace(/\.[^.]+$/,""),artist:"This phone",blob:f});draw()};p.click()};
+  window._tclear=async()=>{for(const a of await dbAll("audio"))await dbDel("audio",a.id);draw()};
+  draw();
+};
+async function tdDownload(s){
+  if(s.preview){showMsg("Previews cannot be downloaded");return}
+  showMsg("Downloading...");
+  try{
+    const bl=await(await fetch(s.dl||s.url)).blob();
+    await dbPut("audio",{id:"a"+Date.now(),title:s.title,artist:s.artist,blob:bl});
+    const u=URL.createObjectURL(bl);const a=document.createElement("a");a.href=u;a.download=s.title.replace(/[^\w\- ]/g,"")+".mp3";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),8000);
+    showMsg("Saved to Phone tab");
+  }catch(e){showMsg("Download failed")}
+}
+
+/* ---------- Mova Store ---------- */
+APPS["Mova Store"]=function(b){
+  b.innerHTML=`<p class=dim>The only place to install apps. No sideloading.</p><div id="st"><p>Loading...</p></div>`;
+  (async()=>{
+    try{
+      const r=await fetch(`${PS.URL}/rest/v1/html_apps?published=eq.true&select=*&order=name.asc`,{headers:{apikey:PS.KEY}});
+      if(!r.ok)throw new Error(await r.text());
+      const L=await r.json();window._store=L;
+      $("#st").innerHTML=L.map((a,i)=>{const ins=installed.find(x=>x.id===a.id);const upd=ins&&(ins.vc||0)<(a.version_code||1);
+        return `<div class="row"><div style="display:flex;gap:10px;align-items:center"><div class="ico">${iconFor(a.name)}</div><div><b>${esc(a.name)}</b><br><small>${esc(a.category)} - v${esc(a.version_name)} ${esc(a.size)}</small></div></div><p>${esc(a.description)}</p>
+        <button onclick="_si(${i})">${ins?(upd?"Update":"Reinstall"):"Install"}</button>${ins?`<button onclick="_su(${i})">Uninstall</button>`:""}</div>`}).join("")||"<p class=dim>No apps published yet.</p>";
+      setTimeout(()=>moveFocus(0),20);
+    }catch(e){$("#st").innerHTML=`<p>Store unavailable: ${esc(e.message.slice(0,120))}</p>`}
+  })();
+  window._si=async i=>{
+    const a=window._store[i];showMsg("Installing "+a.name+"...");
+    try{const html=await(await fetch(a.html_url)).text();await dbPut("apps",{id:a.id,name:a.name,html,vc:a.version_code||1});await loadInstalled();kcall("apps/install",{id:a.id,name:a.name,vc:a.version_code||1,source:"mova-store"});showMsg(a.name+" installed");APPS["Mova Store"](b)}catch(e){showMsg("Install failed")}
+  };
+  window._su=async i=>{const a=window._store[i];await dbDel("apps",a.id);await loadInstalled();kcall("apps/uninstall",{id:a.id});showMsg("Uninstalled");APPS["Mova Store"](b)};
+};
+async function loadInstalled(){installed=await dbAll("apps")}
+
+/* ---------- installed apps: touch + keypad runtime ---------- */
+const KIT_CSS='<meta name="viewport" content="width=device-width,initial-scale=1"><style>html,body{margin:0;touch-action:manipulation;-webkit-tap-highlight-color:transparent}.mova-f{outline:3px solid #FFD700!important;outline-offset:2px}</style>';
+const KIT_JS='<script>(function(){var P=window.parent,sel=null,cb={},n=0;'
++'function F(){return [].filter.call(document.querySelectorAll("button,a[href],input,textarea,select,[tabindex],[data-nav],[onclick]"),function(e){return !e.disabled&&e.offsetParent!==null&&e.getAttribute("tabindex")!=="-1"})}'
++'function S(e){if(sel)sel.classList.remove("mova-f");sel=e;if(e){e.classList.add("mova-f");e.scrollIntoView({block:"nearest"})}}'
++'function mv(d){var l=F();if(!l.length)return;var i=l.indexOf(sel);i=i<0?(d>0?0:l.length-1):Math.max(0,Math.min(l.length-1,i+d));S(l[i])}'
++'function key(k){if(window.onMovaKey&&window.onMovaKey(k)===true)return;'
++'if(k==="up"||k==="left")mv(-1);else if(k==="down"||k==="right")mv(1);'
++'else if(k==="ok"){if(!sel||!document.contains(sel))mv(1);if(sel){if(/INPUT|TEXTAREA|SELECT/.test(sel.tagName))sel.focus();else sel.click()}}'
++'else if(k==="back"){if(window.onMovaBack&&window.onMovaBack()===true)return;P.postMessage({mova:"exit"},"*")}}'
++'addEventListener("message",function(e){var d=e.data||{};if(d.movaKey)key(d.movaKey);if(d.movaLoad&&cb[d.movaLoad]){cb[d.movaLoad](d.v);delete cb[d.movaLoad]}});'
++'addEventListener("keydown",function(e){var t=document.activeElement;if(t&&/INPUT|TEXTAREA|SELECT/.test(t.tagName)){if(e.key==="Escape")t.blur();return}var m={ArrowUp:"up",ArrowDown:"down",ArrowLeft:"left",ArrowRight:"right",Enter:"ok",Escape:"back",Backspace:"back"}[e.key];if(m){e.preventDefault();key(m)}});'
++'addEventListener("touchstart",function(){if(sel){sel.classList.remove("mova-f");sel=null}},{passive:true});'
++'window.Mova={key:key,toast:function(t){P.postMessage({mova:"toast",v:String(t)},"*")},exit:function(){P.postMessage({mova:"exit"},"*")},save:function(k,v){P.postMessage({mova:"save",k:k,v:v},"*")},load:function(k,f){var i=++n;cb[i]=f;P.postMessage({mova:"load",k:k,id:i},"*")}};'
++'})();<\/script>';
+function injectKit(h){const inj=KIT_CSS+KIT_JS;return /<head[^>]*>/i.test(h)?h.replace(/<head[^>]*>/i,m=>m+inj):"<!DOCTYPE html><html><head>"+inj+"</head><body>"+h+"</body></html>"}
+let appId="";
+function runInstalled(b,a){
+  appId=a.id;
+  b.innerHTML='<iframe sandbox="allow-scripts allow-forms allow-modals"></iframe>';
+  const f=b.querySelector("iframe");
+  f.style.height=Math.max(260,$("#main").clientHeight-76)+"px";
+  f.srcdoc=injectKit(a.html);
+  appKey=k=>{if(f.contentWindow)f.contentWindow.postMessage({movaKey:k},"*");return true};
+}
+addEventListener("message",e=>{
+  const d=e.data;if(!d||!d.mova)return;
+  const f=document.querySelector("#viewBody iframe");if(!f||e.source!==f.contentWindow)return;
+  if(d.mova==="exit")back();
+  else if(d.mova==="toast")showMsg(String(d.v).slice(0,80));
+  else if(d.mova==="save"){const s=LS.get("app_"+appId,{});s[d.k]=d.v;LS.set("app_"+appId,s)}
+  else if(d.mova==="load")e.source.postMessage({movaLoad:d.id,v:LS.get("app_"+appId,{})[d.k]},"*");
+});
+
+/* =====================================================================
+   MOVA chat (Supabase)
+   ===================================================================== */
+const S={tok:localStorage.getItem("mv_tok")||"",ref:localStorage.getItem("mv_ref")||"",user:null};
+const mv={tab:0,view:"main",cur:null,msgs:[],users:{},convs:[],timer:null,key:"",rec:null,authMode:"login"};
+function setSession(j){S.tok=j.access_token;S.ref=j.refresh_token||S.ref;localStorage.setItem("mv_tok",S.tok);localStorage.setItem("mv_ref",S.ref)}
+async function mvRefresh(){
+  if(!S.ref)return false;
+  try{const r=await fetch(`${MV.URL}/auth/v1/token?grant_type=refresh_token`,{method:"POST",headers:{apikey:MV.KEY,"Content-Type":"application/json"},body:JSON.stringify({refresh_token:S.ref})});const j=await r.json();if(r.ok&&j.access_token){setSession(j);return true}}catch(e){}
+  return false;
+}
+async function sb(path,o,retry){
+  o=o||{};
+  const h={apikey:MV.KEY,"Content-Type":"application/json"};
+  if(S.tok)h.Authorization="Bearer "+S.tok;
+  if(o.method&&o.method!=="GET")h.Prefer=o.prefer||"return=representation";
+  const r=await fetch(`${MV.URL}/rest/v1/${path}`,{method:o.method||"GET",headers:h,body:o.body?JSON.stringify(o.body):undefined});
+  if(r.status===401&&!retry&&await mvRefresh())return sb(path,o,true);
+  const t=await r.text();let j;try{j=t?JSON.parse(t):null}catch(e){j=t}
+  if(!r.ok)throw new Error((j&&j.message)||(typeof j==="string"?j:"")||("Error "+r.status));
+  return j;
+}
+const rpc=(name,body)=>sb("rpc/"+name,{method:"POST",body:body||{}});
+function parseId(x){if(!x)return null;if(typeof x==="string")return x.replace(/"/g,"").trim();if(Array.isArray(x))return parseId(x[0]);if(x.id)return x.id;const v=Object.values(x)[0];return typeof v==="string"?v:null}
+const uname=id=>{const u=mv.users[id];return u?(u.display_name||u.username):"User"};
+
+APPS["Mova"]=function(b){mvRender()};
+function mvBody(){return $("#viewBody")}
+function mvTabs(){return `<div class="tabs">${["Chats","Updates","Settings"].map((n,i)=>`<button class="${mv.tab===i?"on":""}" onclick="mvTab(${i})">${n}</button>`).join("")}</div>`}
+window.mvTab=i=>{mv.tab=i;mv.view="main";mvRender()};
+function mvBack(){if(mv.view==="chat"){mvStopPoll();mv.view="main";mvRender();return true}return false}
+
+async function mvRender(){
+  const b=mvBody();appKey=null;
+  if(!S.tok){
+    b.innerHTML=`<p><b>Mova</b> - chat with Android and keypad users</p>
+    <div class="tabs"><button class="${mv.authMode==="login"?"on":""}" onclick="mv.authMode='login';mvRender()">Login</button><button class="${mv.authMode==="signup"?"on":""}" onclick="mv.authMode='signup';mvRender()">Create</button></div>
+    ${mv.authMode==="signup"?`<input id="mvName" placeholder="Username">`:""}
+    <input id="mvEmail" type="email" placeholder="Email"><input id="mvPass" type="password" placeholder="Password" data-enter="mvDoAuth">
+    <button onclick="mvDoAuth()">${mv.authMode==="signup"?"Create account":"Login"}</button><p id="mvAuthMsg" class=dim></p>`;
+    setTimeout(()=>moveFocus(0),20);return;
+  }
+  if(!S.user){b.innerHTML="<p>Loading your account...</p>";await mvLoadMe();if(!S.user){return}return mvRender()}
+  if(mv.view==="chat")return mvRenderChat();
+  appKey=k=>{if(k==="right"&&mv.tab<2){mvTab(mv.tab+1);return true}if(k==="left"&&mv.tab>0){mvTab(mv.tab-1);return true}return false};
+  if(mv.tab===0){
+    b.innerHTML=`<p><b>${esc(S.user.display_name||S.user.username||S.user.email)}</b></p>${mvTabs()}
+    <input id="mvSearch" placeholder="Search username" data-enter="mvSearchUser"><button onclick="mvSearchUser()">Search</button>
+    <div id="mvSearchOut"></div>
+    <button onclick="mvNewGroup()">New Group</button><button onclick="mvNewMeeting()">New Meeting</button><button onclick="mvRequests()">Requests</button>
+    <div id="mvList"><p>Loading chats...</p></div>`;
+    mvLoadChats();
+  }else if(mv.tab===1){
+    b.innerHTML=`${mvTabs()}<input id="mvSt" placeholder="Post a text status" data-enter="mvPostStatus"><button onclick="mvPostStatus()">Post</button><div id="mvUp"><p>Loading...</p></div>`;mvLoadUpdates();
+  }else{
+    b.innerHTML=`${mvTabs()}<div class="row"><b>${esc(S.user.display_name||"")}</b> @${esc(S.user.username||"")}<br><small>${esc(S.user.email||"")}</small><p>${esc(S.user.bio||"No bio")}</p>
+    <button onclick="mvEditProfile('display_name')">Display name</button><button onclick="mvEditProfile('bio')">Bio</button></div>
+    <div class="row"><b>Contacts</b><div id="mvCon"><small>Loading...</small></div></div>
+    <div class="row"><b>Privacy</b><br><button onclick="_sl2()">App lock for Mova: ${LS.get("os_mvlock",false)?"ON":"OFF"}</button></div>
+    <button onclick="mvLogout()">Logout</button>`;
+    mvLoadContacts();
+  }
+  setTimeout(()=>moveFocus(0),20);
+}
+window._sl2=()=>{LS.set("os_mvlock",!LS.get("os_mvlock",false));mvRender()};
+async function mvLoadMe(){
+  try{
+    let r=await fetch(`${MV.URL}/auth/v1/user`,{headers:{apikey:MV.KEY,Authorization:"Bearer "+S.tok}});
+    if(r.status===401&&await mvRefresh())r=await fetch(`${MV.URL}/auth/v1/user`,{headers:{apikey:MV.KEY,Authorization:"Bearer "+S.tok}});
+    const j=await r.json();if(!j.id)throw new Error("Session expired");
+    let rows=await sb(`mova_users?id=eq.${j.id}&select=*`);
+    if(!rows.length){
+      const un=(j.user_metadata&&j.user_metadata.username)||(j.email||"user").split("@")[0];
+      try{rows=await sb("mova_users?on_conflict=id",{method:"POST",prefer:"resolution=merge-duplicates,return=representation",body:{id:j.id,username:un,display_name:un,email:j.email}})}catch(e){rows=[{id:j.id,username:un,display_name:un,email:j.email}]}
+    }
+    S.user=rows[0];mv.users[S.user.id]=S.user;
+  }catch(e){mvLogout(true);$("#viewBody").innerHTML=`<p>Session ended. Login again.</p>`;setTimeout(mvRender,600)}
+}
+window.mvDoAuth=async()=>{
+  const email=$("#mvEmail").value.trim(),pass=$("#mvPass").value,nm=$("#mvName")?$("#mvName").value.trim():"";
+  const out=$("#mvAuthMsg");
+  if(!email||!pass)return showMsg("Email and password");
+  if(mv.authMode==="signup"&&!nm)return showMsg("Username needed");
+  out.textContent="Connecting...";
+  try{
+    const ep=mv.authMode==="signup"?"signup":"token?grant_type=password";
+    const r=await fetch(`${MV.URL}/auth/v1/${ep}`,{method:"POST",headers:{apikey:MV.KEY,"Content-Type":"application/json"},body:JSON.stringify(mv.authMode==="signup"?{email,password:pass,data:{username:nm}}:{email,password:pass})});
+    const j=await r.json();
+    if(!r.ok){out.textContent=j.error_description||j.msg||j.message||"Failed";return}
+    if(j.access_token){setSession(j);S.user=null;mv.tab=0;mv.view="main";mvRender();showMsg("Welcome");return}
+    out.textContent="Account created. Confirm your email, then login.";mv.authMode="login";
+  }catch(e){out.textContent="Network error. Try again."}
+};
+function mvLogout(silent){S.tok="";S.ref="";S.user=null;localStorage.removeItem("mv_tok");localStorage.removeItem("mv_ref");mvStopPoll();mv.view="main";if(!silent)mvRender()}
+window.mvLogout=mvLogout;
+
+async function mvLoadChats(){
+  const el=$("#mvList");if(!el)return;
+  try{
+    const mem=await sb(`mova_conversation_members?user_id=eq.${S.user.id}&select=conversation_id`);
+    const ids=[...new Set(mem.map(m=>m.conversation_id))];
+    if(!ids.length){el.innerHTML="<p class=dim>No chats yet. Search a username above.</p>";mv.convs=[];return}
+    const inl=ids.join(",");
+    const [convs,members,last]=await Promise.all([
+      sb(`mova_conversations?id=in.(${inl})&select=*`),
+      sb(`mova_conversation_members?conversation_id=in.(${inl})&select=conversation_id,user_id`),
+      sb(`mova_messages?conversation_id=in.(${inl})&select=conversation_id,message_text,created_at,sender_id,message_type&order=created_at.desc&limit=300`).catch(()=>[])
+    ]);
+    const uids=[...new Set(members.map(m=>m.user_id))];
+    if(uids.length){const us=await sb(`mova_users?id=in.(${uids.join(",")})&select=id,username,display_name`);us.forEach(u=>mv.users[u.id]=u)}
+    const lastBy={};last.forEach(m=>{if(!lastBy[m.conversation_id])lastBy[m.conversation_id]=m});
+    convs.forEach(c=>{c._m=members.filter(m=>m.conversation_id===c.id).map(m=>m.user_id);c._last=lastBy[c.id]||null;c._title=c.title||uname(c._m.find(x=>x!==S.user.id))||"Chat"});
+    convs.sort((a,b)=>(b._last?Date.parse(b._last.created_at):0)-(a._last?Date.parse(a._last.created_at):0));
+    mv.convs=convs;
+    el.innerHTML=convs.map(c=>{const kind=c.is_meeting?"Meeting":c.is_group?"Group":"";const lm=c._last?(c._last.message_type&&c._last.message_type!=="text"?"["+c._last.message_type+"]":c._last.message_text||""):"";
+      return `<div class="row" onclick="mvOpen('${c.id}')"><b>${esc(c._title)}</b> <small>${kind}</small><br><small>${esc(lm.slice(0,60))}</small></div>`}).join("");
+    setTimeout(()=>{if(!curEl)moveFocus(0)},20);
+  }catch(e){el.innerHTML=`<p>Could not load chats: ${esc(e.message)}</p>`}
+}
+window.mvSearchUser=async()=>{
+  const q=$("#mvSearch").value.trim(),out=$("#mvSearchOut");if(!q){out.innerHTML="";return}
+  out.innerHTML="<p>Searching...</p>";
+  try{
+    const e=encodeURIComponent(q);
+    const us=(await sb(`mova_users?or=(username.ilike.*${e}*,display_name.ilike.*${e}*)&select=id,username,display_name,bio&limit=15`)).filter(u=>u.id!==S.user.id);
+    us.forEach(u=>mv.users[u.id]=u);
+    out.innerHTML=us.map(u=>`<div class="row" onclick="mvUserMenu('${u.id}')"><b>${esc(u.display_name||u.username)}</b> @${esc(u.username||"")}<br><small>${esc(u.bio||"")}</small></div>`).join("")||"<p class=dim>No user found.</p>";
+    moveFocus(0);
+  }catch(e){out.innerHTML=`<p>Search failed: ${esc(e.message)}</p>`}
+};
+window.mvUserMenu=async id=>{
+  const r=await dlg(uname(id),{btns:["Chat","Add contact","Cancel"]});
+  if(r.i===0)mvStartChat(id);
+  else if(r.i===1){try{await sb("mova_contacts",{method:"POST",body:{user_id:S.user.id,contact_user_id:id}});showMsg("Contact added")}catch(e){showMsg("Could not add: "+e.message.slice(0,50))}}
+};
+async function mvStartChat(other){
+  try{
+    const cid=parseId(await rpc("get_or_create_direct_conversation",{other_user_id:other}));
+    if(!cid)throw new Error("No conversation");
+    try{
+      const ex=await sb(`mova_chat_requests?or=(and(from_id.eq.${S.user.id},to_id.eq.${other}),and(from_id.eq.${other},to_id.eq.${S.user.id}))&select=id&limit=1`);
+      if(!ex.length)await sb("mova_chat_requests",{method:"POST",body:{from_id:S.user.id,to_id:other,conversation_id:cid,state:"pending"}});
+    }catch(e){}
+    mvOpen(cid);
+  }catch(e){showMsg("Could not start chat: "+e.message.slice(0,80))}
+}
+window.mvNewGroup=async()=>{
+  const t=await dlg("Group name",{input:""});if(t.i!==0||!t.val.trim())return;
+  const m=await dlg("Members (usernames, comma separated)",{input:""});if(m.i!==0)return;
+  try{
+    const names=m.val.split(",").map(x=>x.trim()).filter(Boolean);const ids=[];
+    for(const n of names){const us=await sb(`mova_users?username=eq.${encodeURIComponent(n)}&select=id`);if(us[0])ids.push(us[0].id);else showMsg("Not found: "+n)}
+    const cid=parseId(await rpc("create_group",{p_title:t.val.trim(),p_member_ids:ids}));
+    if(cid){mv.cur={id:cid,_title:t.val.trim(),is_group:true};mv.view="chat";mvRender()}
+  }catch(e){showMsg("Group failed: "+e.message.slice(0,80))}
+};
+window.mvNewMeeting=async()=>{
+  const t=await dlg("Meeting title",{input:""});if(t.i!==0||!t.val.trim())return;
+  try{const cid=parseId(await rpc("create_meeting",{p_title:t.val.trim(),p_description:""}));if(cid){mv.cur={id:cid,_title:t.val.trim(),is_meeting:true};mv.view="chat";mvRender()}}catch(e){showMsg("Meeting failed: "+e.message.slice(0,80))}
+};
+window.mvRequests=async()=>{
+  try{
+    const rq=await sb(`mova_chat_requests?to_id=eq.${S.user.id}&state=eq.pending&select=id,from_id,conversation_id`);
+    if(!rq.length)return showMsg("No new requests");
+    const ids=rq.map(r=>r.from_id);const us=await sb(`mova_users?id=in.(${ids.join(",")})&select=id,username,display_name`);us.forEach(u=>mv.users[u.id]=u);
+    window._rq=rq;
+    $("#mvSearchOut").innerHTML=rq.map((r,i)=>`<div class="row" onclick="mvReq(${i})"><b>${esc(uname(r.from_id))}</b> wants to chat</div>`).join("");moveFocus(0);
+  }catch(e){showMsg("Requests failed")}
+};
+window.mvReq=async i=>{
+  const r=window._rq[i];const d=await dlg(uname(r.from_id),{btns:["Accept","Decline","Cancel"]});if(d.i>1)return;
+  try{await sb(`mova_chat_requests?id=eq.${r.id}`,{method:"PATCH",body:{state:d.i===0?"accepted":"declined"}});showMsg(d.i===0?"Accepted":"Declined");if(d.i===0&&r.conversation_id)mvOpen(r.conversation_id);else mvRender()}catch(e){showMsg("Failed")}
+};
+
+window.mvOpen=id=>{mv.cur=mv.convs.find(c=>c.id===id)||{id,_title:"Chat"};mv.view="chat";mv.key="";mvRender()};
+function mvRenderChat(){
+  const c=mv.cur;mvStopPoll();
+  mvBody().innerHTML=`<h3>${esc(c._title||"Chat")} <small>${c.is_meeting?"Meeting":c.is_group?"Group":""}</small></h3>
+  <div id="mvBox"><p>Loading messages...</p></div>
+  <input id="mvIn" placeholder="Type a message" data-enter="mvSend"><button onclick="mvSend()">Send</button>
+  <button id="mvRecBtn" onclick="mvVoice()">Voice</button><button onclick="mvPhoto()">Photo</button><button onclick="mvLoadMsgs()">Refresh</button>`;
+  appKey=null;mvLoadMsgs();mv.timer=setInterval(()=>mvLoadMsgs(true),4000);
+  setTimeout(()=>moveFocus(0),30);
+  onLeave=mvStopPoll;
+}
+function mvStopPoll(){if(mv.timer){clearInterval(mv.timer);mv.timer=null}}
+async function mvLoadMsgs(silent){
+  const box=$("#mvBox");if(!box||!mv.cur)return;
+  try{
+    const ms=(await sb(`mova_messages?conversation_id=eq.${mv.cur.id}&select=id,sender_id,message_text,created_at,message_type,media_url,is_deleted&order=created_at.asc&limit=200`)).filter(m=>!m.is_deleted);
+    const key=ms.length+":"+(ms.length?ms[ms.length-1].id:"");
+    if(silent&&key===mv.key)return;
+    mv.key=key;mv.msgs=ms;
+    const need=[...new Set(ms.map(m=>m.sender_id))].filter(id=>!mv.users[id]);
+    if(need.length){try{(await sb(`mova_users?id=in.(${need.join(",")})&select=id,username,display_name`)).forEach(u=>mv.users[u.id]=u)}catch(e){}}
+    box.innerHTML=ms.map(m=>{const me=m.sender_id===S.user.id;let body=esc(m.message_text||"");
+      if(m.media_url){if(m.message_type==="image")body+=`<img src="${esc(m.media_url)}" loading="lazy">`;else if(m.message_type==="voice")body+=`<audio controls src="${esc(m.media_url)}"></audio>`;else body+=`<br><a href="${esc(m.media_url)}" target="_blank" style="color:#FFD700">Open media</a>`}
+      return `<div class="row ${me?"me":""}" onclick="mvMsgMenu('${m.id}')"><b>${me?"You":esc(uname(m.sender_id))}</b><br>${body}<br><small>${new Date(m.created_at).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})}</small></div>`}).join("")||"<p class=dim>No messages yet. Say hello.</p>";
+    $("#appView").scrollTop=$("#appView").scrollHeight;
+    rpc("mark_conversation_read",{p_cid:mv.cur.id}).catch(()=>{});
+  }catch(e){if(!silent)box.innerHTML=`<p>Could not load: ${esc(e.message)}</p>`}
+}
+async function mvSendRaw(text,type,url){
+  const body={conversation_id:mv.cur.id,sender_id:S.user.id,message_text:text,message_type:type||"text"};
+  if(url)body.media_url=url;
+  await sb("mova_messages",{method:"POST",body});
+}
+window.mvSend=async()=>{
+  const inp=$("#mvIn");const t=inp.value.trim();if(!t)return;inp.value="";
+  try{await mvSendRaw(t);mv.key="";mvLoadMsgs()}
+  catch(e){const q=LS.get("mv_outbox",[]);q.push({cid:mv.cur.id,uid:S.user.id,t});LS.set("mv_outbox",q);showMsg("Offline - message queued")}
+};
+async function mvFlush(){
+  const q=LS.get("mv_outbox",[]);if(!q.length||!S.tok)return;const rest=[];
+  for(const m of q){try{await sb("mova_messages",{method:"POST",body:{conversation_id:m.cid,sender_id:m.uid,message_text:m.t,message_type:"text"}})}catch(e){rest.push(m)}}
+  LS.set("mv_outbox",rest);if(q.length>rest.length)showMsg("Queued messages sent");
+}
+setInterval(mvFlush,15000);
+window.mvMsgMenu=async id=>{
+  const m=mv.msgs.find(x=>x.id===id);if(!m)return;const mine=m.sender_id===S.user.id;
+  const opts=["React","Reply","Forward","Copy"];if(mine)opts.push("Delete for everyone");opts.push("Cancel");
+  const r=await dlg("Message",{btns:opts,text:(m.message_text||"").slice(0,80)});const o=opts[r.i];
+  if(o==="React"){
+    const e=await dlg("React",{btns:["Like","Love","Haha","Wow","Sad","Cancel"]});
+    if(e.i<5){try{await sb("mova_message_reactions",{method:"POST",body:{conversation_id:mv.cur.id,message_id:id,user_id:S.user.id,emoji:["\u{1F44D}","\u2764\uFE0F","\u{1F602}","\u{1F62E}","\u{1F622}"][e.i]}});showMsg("Reacted")}catch(x){showMsg("React failed")}}
+  }else if(o==="Reply"){const t=await dlg("Reply",{input:""});if(t.i===0&&t.val.trim()){try{await mvSendRaw("> "+(m.message_text||"["+m.message_type+"]").slice(0,60)+"\n"+t.val.trim());mv.key="";mvLoadMsgs()}catch(e){showMsg("Failed")}}}
+  else if(o==="Forward"){
+    const t=await dlg("Forward to chat name",{input:""});if(t.i!==0)return;
+    const tg=mv.convs.find(c=>(c._title||"").toLowerCase().includes(t.val.trim().toLowerCase()));if(!tg)return showMsg("Chat not found");
+    try{await sb("mova_messages",{method:"POST",body:{conversation_id:tg.id,sender_id:S.user.id,message_text:m.message_text||"",message_type:m.message_type||"text",media_url:m.media_url||undefined}});showMsg("Forwarded")}catch(e){showMsg("Failed")}
+  }else if(o==="Copy"){try{await navigator.clipboard.writeText(m.message_text||"");showMsg("Copied")}catch(e){showMsg("Copy not allowed")}}
+  else if(o==="Delete for everyone"){try{await rpc("delete_message",{p_id:id});mv.key="";mvLoadMsgs()}catch(e){showMsg("Delete failed")}}
+};
+async function mvUpload(file,name){
+  const path=`${S.user.id}/${Date.now()}_${name.replace(/[^\w.\-]/g,"_")}`;
+  const r=await fetch(`${MV.URL}/storage/v1/object/media/${path}`,{method:"POST",headers:{apikey:MV.KEY,Authorization:"Bearer "+S.tok,"Content-Type":file.type||"application/octet-stream"},body:file});
+  if(!r.ok)throw new Error((await r.text()).slice(0,100));
+  return `${MV.URL}/storage/v1/object/public/media/${path}`;
+}
+window.mvPhoto=()=>{const p=$("#pick");p.value="";p.accept="image/*,video/*";p.multiple=false;p.onchange=async()=>{const f=p.files[0];if(!f)return;if(f.size>25*1048576)return showMsg("Max 25 MB");showMsg("Uploading...");try{const u=await mvUpload(f,f.name);await mvSendRaw(f.name,f.type.startsWith("video")?"video":"image",u);mv.key="";mvLoadMsgs()}catch(e){showMsg("Upload failed: "+e.message.slice(0,60))}};p.click()};
+window.mvVoice=async()=>{
+  const btn=$("#mvRecBtn");
+  if(mv.rec){mv.rec.stop();return}
+  try{
+    const st=await navigator.mediaDevices.getUserMedia({audio:true});const ch=[];const rec=new MediaRecorder(st);mv.rec=rec;
+    rec.ondataavailable=e=>ch.push(e.data);
+    rec.onstop=async()=>{st.getTracks().forEach(t=>t.stop());mv.rec=null;if(btn)btn.textContent="Voice";
+      const bl=new Blob(ch,{type:rec.mimeType||"audio/webm"});showMsg("Sending voice note...");
+      try{const u=await mvUpload(bl,"voice.webm");await mvSendRaw("Voice note","voice",u);mv.key="";mvLoadMsgs()}catch(e){showMsg("Voice failed: "+e.message.slice(0,60))}};
+    rec.start();btn.textContent="Stop and send";
+  }catch(e){showMsg("Microphone not allowed")}
+};
+
+window.mvPostStatus=async()=>{const t=$("#mvSt").value.trim();if(!t)return;try{await sb("mova_status",{method:"POST",body:{user_id:S.user.id,kind:"text",body:t}});showMsg("Status posted");mvRender()}catch(e){showMsg("Failed: "+e.message.slice(0,60))}};
+async function mvLoadUpdates(){
+  const el=$("#mvUp");if(!el)return;
+  try{
+    const since=new Date(Date.now()-864e5).toISOString();
+    const st=await sb(`mova_status?created_at=gt.${since}&select=*&order=created_at.desc&limit=40`);
+    const need=[...new Set(st.map(s=>s.user_id))].filter(id=>!mv.users[id]);
+    if(need.length)(await sb(`mova_users?id=in.(${need.join(",")})&select=id,username,display_name`)).forEach(u=>mv.users[u.id]=u);
+    if(!mv.convs.length){try{await mvPreloadConvs()}catch(e){}}
+    const meet=mv.convs.filter(c=>c.is_meeting);
+    el.innerHTML=`<h4>Status (24h)</h4>${st.map(s=>`<div class="row"><b>${esc(uname(s.user_id))}</b><br>${esc(s.body||s.content||"")}${s.media_url?`<br><a href="${esc(s.media_url)}" target="_blank" style="color:#FFD700">Media</a>`:""}<br><small>${new Date(s.created_at).toLocaleString()}</small></div>`).join("")||"<p class=dim>No status.</p>"}
+    <h4>Meetings</h4>${meet.map(c=>`<div class="row" onclick="mvOpen('${c.id}')"><b>${esc(c._title)}</b> <small>Join</small></div>`).join("")||"<p class=dim>No meetings. Create one in Chats.</p>"}`;
+  }catch(e){el.innerHTML=`<p>Failed: ${esc(e.message)}</p>`}
+}
+async function mvPreloadConvs(){
+  const mem=await sb(`mova_conversation_members?user_id=eq.${S.user.id}&select=conversation_id`);const ids=mem.map(m=>m.conversation_id);if(!ids.length)return;
+  const cs=await sb(`mova_conversations?id=in.(${ids.join(",")})&select=*`);cs.forEach(c=>c._title=c.title||"Chat");mv.convs=cs;
+}
+window.mvEditProfile=async f=>{
+  const r=await dlg(f==="bio"?"New bio":"New display name",{input:S.user[f]||""});if(r.i!==0)return;
+  try{await sb(`mova_users?id=eq.${S.user.id}`,{method:"PATCH",body:{[f]:r.val.trim()}});S.user[f]=r.val.trim();mvRender()}catch(e){showMsg("Failed: "+e.message.slice(0,60))}
+};
+async function mvLoadContacts(){
+  const el=$("#mvCon");if(!el)return;
+  try{
+    const cs=await sb(`mova_contacts?user_id=eq.${S.user.id}&select=contact_user_id`);
+    if(!cs.length){el.innerHTML="<small>No contacts. Search a username in Chats.</small>";return}
+    const ids=cs.map(c=>c.contact_user_id);const us=await sb(`mova_users?id=in.(${ids.join(",")})&select=id,username,display_name`);us.forEach(u=>mv.users[u.id]=u);
+    el.innerHTML=us.map(u=>`<div class="row" onclick="mvStartChat('${u.id}')"><b>${esc(u.display_name||u.username)}</b> <small>Chat</small></div>`).join("");
+  }catch(e){el.innerHTML="<small>Contacts not available.</small>"}
+}
+window.mvStartChat=mvStartChat;
+
+/* ---------- boot ---------- */
+(async function boot(){
+  tick();setInterval(tick,1000);
+  $("#phone").style.filter=`brightness(${Q.bright/100})`;
+  await initSys();
+  try{await loadInstalled()}catch(e){}
+  setMode("desktop");
+  if(LS.get("os_lockon",true))lockNow();
+  keyPoll();
+  setInterval(callPoll,1500);
+  setInterval(smsPoll,5000);
+})();
+</script>
+</body>
+</html>
