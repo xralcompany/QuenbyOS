@@ -1,0 +1,17 @@
+name: Build OS
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y nasm
+      - run: |
+          nasm -O0 -f bin Bootloader.asm -o boot.bin
+          nasm -O0 -f bin Kernel.asm -o kernel.bin
+          cat boot.bin kernel.bin > quenby.img
+          truncate -s 1440K quenby.img
+      - uses: actions/upload-artifact@v4
+        with:
+          name: quenby-os
+          path: quenby.img
